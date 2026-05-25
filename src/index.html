@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>label-editor</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="flex h-screen">
+
+    <!-- ============== sidebar ============== -->
+    <aside class="flex flex-col w-[220px] shrink-0 bg-white border-r border-zinc-200">
+      <header class="px-4 py-3 flex items-center justify-between border-b border-zinc-200">
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight">label-editor</h1>
+          <p class="text-[11px] text-zinc-500 mt-0.5">labels</p>
+        </div>
+        <button id="btn-new" class="btn btn-icon" title="New (copy current)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+        </button>
+      </header>
+      <ul id="file-list" class="flex-1 overflow-auto p-2 space-y-0.5"></ul>
+      <footer class="p-2 border-t border-zinc-200">
+        <button id="btn-delete" class="btn btn-danger w-full justify-center" title="Delete current">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h10M6 4V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1M5 4l1 9a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1l1-9"/></svg>
+          delete
+        </button>
+      </footer>
+    </aside>
+
+    <!-- ============== workspace (editor + preview) ============== -->
+    <main id="workspace" class="flex flex-1 min-w-0 min-h-0" data-layout="row" data-editor="open">
+
+      <!-- editor pane -->
+      <section id="editor" class="pane flex flex-col min-w-0 min-h-0 bg-white border-zinc-200">
+        <header class="px-4 py-2.5 flex items-center gap-3 border-b border-zinc-200">
+          <button id="btn-collapse-editor" class="btn btn-ghost btn-icon" title="Collapse editor (⌘\\)">
+            <svg id="icon-collapse" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 4 6 8 10 12"/></svg>
+          </button>
+          <strong id="current-name" class="text-sm">—</strong>
+          <span id="status" class="status-pill"></span>
+          <span class="flex-1"></span>
+          <div class="inline-flex items-center bg-zinc-100 rounded-md p-0.5" role="tablist">
+            <button id="tab-vars" class="tab-btn tab-active" type="button">vars</button>
+            <button id="tab-json" class="tab-btn" type="button">json</button>
+          </div>
+        </header>
+        <div id="banner" class="hidden px-4 py-2 text-xs bg-amber-50 text-amber-900 border-b border-amber-200"></div>
+        <div id="vars-panel" class="flex-1 overflow-auto p-4 space-y-3"></div>
+        <textarea
+          id="json"
+          spellcheck="false"
+          autocomplete="off"
+          class="hidden flex-1 w-full p-4 font-mono text-[12.5px] leading-[1.55] outline-none resize-none border-0 bg-white text-zinc-800 min-h-0"
+        ></textarea>
+      </section>
+
+      <!-- preview pane -->
+      <section id="preview" class="pane flex flex-col min-w-0 min-h-0 bg-zinc-50 border-zinc-200">
+        <header class="px-4 py-2.5 flex items-center gap-3 border-b border-zinc-200 bg-white">
+          <button id="btn-show-editor" class="btn btn-ghost btn-icon hidden" title="Show editor (⌘\\)">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 4 10 8 6 12"/></svg>
+          </button>
+          <button id="btn-toggle-layout" class="btn btn-ghost btn-icon" title="Toggle layout (⌘.)">
+            <svg id="icon-layout" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="12" height="12" rx="1.5"/>
+              <line id="icon-layout-line" x1="8" y1="2" x2="8" y2="14"/>
+            </svg>
+          </button>
+          <label class="inline-flex items-center gap-2 text-sm select-none cursor-pointer">
+            <input type="checkbox" id="chk-debug" class="size-4 accent-blue-600" />
+            debug<span class="kbd">⌘D</span>
+          </label>
+          <span class="flex-1"></span>
+          <span id="size-info" class="text-xs text-zinc-500 font-mono"></span>
+          <button id="btn-export-svg" class="btn text-xs">SVG</button>
+          <button id="btn-export" class="btn btn-primary">
+            PNG<span class="kbd">⌘E</span>
+          </button>
+        </header>
+        <div id="preview-wrap" class="flex-1 min-h-0 overflow-auto p-8 flex items-center justify-center">
+          <div class="bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_30px_rgba(0,0,0,0.08)] p-2 rounded-md max-w-[92%]">
+            <div id="preview-svg" class="min-w-[480px]"></div>
+          </div>
+        </div>
+        <pre id="render-error" class="hidden m-3 p-3 text-xs font-mono whitespace-pre-wrap rounded-md bg-red-50 text-red-700 border border-red-200"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.ts"></script>
+</body>
+</html>

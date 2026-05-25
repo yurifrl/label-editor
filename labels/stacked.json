@@ -1,0 +1,149 @@
+{
+  "version": 2,
+  "print_area": {
+    "width_mm": 40,
+    "height_mm": 20
+  },
+  "output": {
+    "dpi": 300,
+    "filename": "stacked.png"
+  },
+  "variables": {
+    "stickerWidth": {
+      "type": "mm",
+      "value": 10,
+      "min": 1,
+      "max": 200,
+      "step": 0.1,
+      "label": "Sticker width"
+    },
+    "stickerHeight": {
+      "type": "mm",
+      "value": 3,
+      "min": 1,
+      "max": 200,
+      "step": 0.1,
+      "label": "Sticker height"
+    },
+    "letterWidth": {
+      "type": "mm",
+      "value": 10,
+      "min": 0.1,
+      "max": 200,
+      "step": 0.1,
+      "label": "Letter width"
+    },
+    "letterHeight": {
+      "type": "mm",
+      "value": 3.5,
+      "min": 0.1,
+      "max": 200,
+      "step": 0.1,
+      "label": "Letter height"
+    },
+    "fontFamily": {
+      "type": "string",
+      "value": "Helvetica Neue",
+      "label": "Font family"
+    },
+    "weight": {
+      "type": "enum",
+      "value": 400,
+      "options": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        700
+      ],
+      "optionLabels": [
+        "UltraLight",
+        "Thin",
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "label": "Letter weight"
+    },
+    "outlineWidth": {
+      "type": "mm",
+      "value": 0,
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "label": "Item outline (0 = none)"
+    },
+    "outlineColor": {
+      "type": "color",
+      "value": "#000000",
+      "label": "Outline color"
+    },
+    "items": {
+      "type": "list",
+      "itemSchema": {
+        "label": "string"
+      },
+      "value": [
+        {
+          "label": "GND"
+        },
+        {
+          "label": "3V3"
+        },
+        {
+          "label": "RXD"
+        },
+        {
+          "label": "TXD"
+        }
+      ],
+      "label": "Items"
+    },
+    "repeatCount": {
+      "type": "int",
+      "value": 3,
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "label": "Repeat (rows ↓)"
+    }
+  },
+  "scene": [
+    {
+      "type": "repeat",
+      "items": "$items",
+      "times": "$repeatCount",
+      "as": "it",
+      "itemAs": "ci",
+      "repeatAs": "ri",
+      "children": [
+        {
+          "type": "rect",
+          "x": "=$ci*$stickerWidth",
+          "y": "=$ri*$stickerHeight",
+          "w": "$stickerWidth",
+          "h": "$stickerHeight",
+          "fill": "none",
+          "stroke": "$outlineColor",
+          "strokeWidth": "$outlineWidth"
+        },
+        {
+          "type": "text",
+          "x": "=$ci*$stickerWidth + $stickerWidth/2",
+          "y": "=$ri*$stickerHeight + $stickerHeight/2",
+          "fontFamily": "$fontFamily",
+          "fontWeight": "$weight",
+          "fontSize": "$letterHeight",
+          "textAnchor": "middle",
+          "dominantBaseline": "central",
+          "content": "$it.label",
+          "fitToBox": {
+            "w": "$letterWidth"
+          }
+        }
+      ]
+    }
+  ]
+}

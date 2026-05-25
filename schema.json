@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "label-editor config",
+  "type": "object",
+  "required": ["version", "print_area", "labels", "text"],
+  "additionalProperties": true,
+  "properties": {
+    "version": { "const": 1 },
+
+    "print_area": {
+      "type": "object",
+      "description": "Total printable canvas (the strip the printer outputs).",
+      "required": ["width_mm", "height_mm"],
+      "properties": {
+        "width_mm":  { "type": "number", "exclusiveMinimum": 0 },
+        "height_mm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+
+    "labels": {
+      "type": "object",
+      "description": "How many physical labels are inside the print area, and what each one looks like.",
+      "required": ["count", "columns", "cell"],
+      "properties": {
+        "count":   { "type": "integer", "minimum": 1, "description": "number of labels along the print area width" },
+        "gap_mm":  { "type": "number",  "minimum": 0, "description": "gap between adjacent labels (mm)" },
+        "columns": { "type": "integer", "minimum": 1, "description": "text columns per label" },
+        "cell": {
+          "type": "object",
+          "required": ["w_mm", "h_mm"],
+          "properties": {
+            "w_mm": { "type": "number", "exclusiveMinimum": 0, "description": "text cell width  (mm)" },
+            "h_mm": { "type": "number", "exclusiveMinimum": 0, "description": "text cell height (mm)" }
+          }
+        }
+      }
+    },
+
+    "font": {
+      "type": "object",
+      "properties": {
+        "family": { "type": "string" },
+        "weight": { "enum": ["ultralight", "thin", "light", "regular", "medium", "bold"] },
+        "path":   { "type": ["string", "null"] }
+      }
+    },
+
+    "layout": {
+      "type": "object",
+      "properties": {
+        "align":            { "enum": ["top", "center", "bottom"] },
+        "margin_mm":        { "type": "number", "minimum": 0 },
+        "col_offsets_mm":   { "type": "array", "items": { "type": "number" } },
+        "label_offsets_mm": { "type": "array", "items": { "type": "number" } },
+        "rotation_deg":     { "enum": [0, 90, 180, 270] }
+      }
+    },
+
+    "text": {
+      "type": "array",
+      "description": "Per-label text. Outer length must equal labels.count; inner length must equal labels.columns.",
+      "items": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+
+    "debug": { "type": "boolean" },
+
+    "output": {
+      "type": "object",
+      "properties": {
+        "dpi":      { "type": "integer", "minimum": 72 },
+        "filename": { "type": "string" }
+      }
+    }
+  }
+}

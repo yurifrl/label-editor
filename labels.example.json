@@ -1,0 +1,187 @@
+{
+  "version": 2,
+  "print_area": {
+    "width_mm": 40,
+    "height_mm": 20
+  },
+  "output": {
+    "dpi": 300,
+    "filename": "default.png"
+  },
+  "variables": {
+    "labelWidth": {
+      "type": "mm",
+      "value": 10,
+      "min": 1,
+      "max": 200,
+      "step": 0.5,
+      "label": "Sticker width"
+    },
+    "marginBottom": {
+      "type": "mm",
+      "value": 0,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "label": "Bottom margin"
+    },
+    "sidePadding": {
+      "type": "mm",
+      "value": 0,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "label": "Side padding (cell to wall)"
+    },
+    "letterWidth": {
+      "type": "mm",
+      "value": 2.9,
+      "min": 0.1,
+      "max": 20,
+      "step": 0.1,
+      "label": "Letter width"
+    },
+    "letterHeight": {
+      "type": "mm",
+      "value": 11,
+      "min": 1,
+      "max": 50,
+      "step": 0.1,
+      "label": "Letter height"
+    },
+    "fontFamily": {
+      "type": "string",
+      "value": "Helvetica Neue",
+      "label": "Font family"
+    },
+    "weight": {
+      "type": "enum",
+      "value": 400,
+      "options": [
+        100,
+        200,
+        300,
+        400,
+        500,
+        700
+      ],
+      "optionLabels": [
+        "UltraLight",
+        "Thin",
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "label": "Letter weight"
+    },
+    "outlineWidth": {
+      "type": "mm",
+      "value": 0,
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "label": "Item outline (0 = none)"
+    },
+    "outlineColor": {
+      "type": "color",
+      "value": "#000000",
+      "label": "Outline color"
+    },
+    "items": {
+      "type": "list",
+      "itemSchema": {
+        "left": "string",
+        "right": "string"
+      },
+      "value": [
+        {
+          "left": "GND",
+          "right": "GND"
+        },
+        {
+          "left": "3V3",
+          "right": "3V3"
+        },
+        {
+          "left": "RXD",
+          "right": "RXD"
+        },
+        {
+          "left": "TXD",
+          "right": "TXD"
+        }
+      ],
+      "label": "Items"
+    },
+    "repeatCount": {
+      "type": "int",
+      "value": 1,
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "label": "Repeat items ×"
+    }
+  },
+  "scene": [
+    {
+      "type": "repeat",
+      "items": "$items",
+      "times": "$repeatCount",
+      "as": "it",
+      "indexAs": "i",
+      "children": [
+        {
+          "type": "rect",
+          "x": "=$i*$labelWidth + $sidePadding",
+          "y": "=20 - $marginBottom - $letterHeight",
+          "w": "$letterWidth",
+          "h": "$letterHeight",
+          "fill": "none",
+          "stroke": "$outlineColor",
+          "strokeWidth": "$outlineWidth"
+        },
+        {
+          "type": "rect",
+          "x": "=($i+1)*$labelWidth - $sidePadding - $letterWidth",
+          "y": "=20 - $marginBottom - $letterHeight",
+          "w": "$letterWidth",
+          "h": "$letterHeight",
+          "fill": "none",
+          "stroke": "$outlineColor",
+          "strokeWidth": "$outlineWidth"
+        },
+        {
+          "type": "text",
+          "x": "=$i*$labelWidth + $sidePadding + $letterWidth/2",
+          "y": "=20 - $marginBottom",
+          "rotate": -90,
+          "fontFamily": "$fontFamily",
+          "fontWeight": "$weight",
+          "fontSize": "$letterWidth",
+          "textAnchor": "start",
+          "dominantBaseline": "central",
+          "content": "$it.left",
+          "fitToBox": {
+            "w": "$letterHeight"
+          }
+        },
+        {
+          "type": "text",
+          "x": "=($i+1)*$labelWidth - $sidePadding - $letterWidth/2",
+          "y": "=20 - $marginBottom",
+          "rotate": -90,
+          "fontFamily": "$fontFamily",
+          "fontWeight": "$weight",
+          "fontSize": "$letterWidth",
+          "textAnchor": "start",
+          "dominantBaseline": "central",
+          "content": "$it.right",
+          "fitToBox": {
+            "w": "$letterHeight"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* ---------- design tokens ---------- */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* ---------- base ---------- */
+html, body, #app { height: 100%; }
+body { @apply bg-zinc-50 text-zinc-900 antialiased; }
+
+/* ---------- workspace layout (row/col + collapse) ---------- */
+
+#workspace[data-layout="row"]              { @apply flex-row; }
+#workspace[data-layout="row"] > #editor    { @apply flex-1 border-r; }
+#workspace[data-layout="row"] > #preview   { @apply flex-1; }
+
+/* col layout: preview on top, editor below — flex-col-reverse swaps source order */
+#workspace[data-layout="col"]              { @apply flex-col-reverse; }
+#workspace[data-layout="col"] > #editor    { @apply flex-1 min-h-0 border-t; }
+#workspace[data-layout="col"] > #preview   { @apply flex-1 min-h-0; }
+
+/* collapsed editor: hide editor, give 100% to preview, swap collapse buttons */
+#workspace[data-editor="collapsed"] > #editor      { display: none; }
+#workspace[data-editor="collapsed"] > #preview     { @apply flex-1 border-0; }
+#workspace[data-editor="collapsed"] #btn-show-editor { display: inline-flex; }
+
+#workspace[data-editor="open"] #btn-show-editor    { display: none; }
+
+/* layout-toggle icon: rotate the divider line to indicate horizontal split */
+#workspace[data-layout="col"] #icon-layout-line { transform: rotate(90deg); transform-origin: 50% 50%; }
+
+/* collapse-arrow icon: flip when collapsed */
+#workspace[data-editor="collapsed"] #icon-collapse { transform: rotate(180deg); }
+
+
+/* ---------- preview canvas ---------- */
+#preview-svg svg {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  display: block;
+}
+
+#preview-wrap {
+  background-image:
+    linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+    linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ---------- editor textarea ---------- */
+#json {
+  tab-size: 2;
+  white-space: pre;
+}
+#json::-webkit-scrollbar { width: 10px; height: 10px; }
+#json::-webkit-scrollbar-thumb { @apply bg-zinc-300 rounded; }
+#json::-webkit-scrollbar-thumb:hover { @apply bg-zinc-400; }
+
+/* ---------- file list ---------- */
+.file-row { @apply px-3 py-2 cursor-pointer text-sm flex items-center justify-between gap-2 rounded-md transition-colors; }
+.file-row:hover { @apply bg-zinc-200/60; }
+.file-row.active { @apply bg-blue-100 text-blue-900; }
+.file-row .mtime { @apply text-xs text-zinc-400; }
+.file-row.active .mtime { @apply text-blue-500; }
+
+/* ---------- variables panel ---------- */
+.var-row { @apply grid grid-cols-[120px_1fr] gap-2 items-center; }
+.var-label { @apply text-xs text-zinc-500 truncate; }
+.var-label-row { @apply text-xs text-zinc-500 mb-1; }
+.var-block { @apply space-y-1; }
+.var-input {
+  @apply px-2 py-1 text-sm rounded border border-zinc-300 bg-white
+         focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500;
+}
+.var-unit { @apply text-[11px] text-zinc-400 shrink-0 px-1; }
+.var-list { @apply space-y-1 border border-zinc-200 rounded-md p-2 bg-zinc-50; }
+.var-list-head {
+  @apply grid gap-1.5 text-[10px] uppercase tracking-wide text-zinc-400 px-1;
+  grid-template-columns: repeat(var(--cols, 2), 1fr) auto;
+}
+.var-list-row {
+  @apply grid gap-1.5 items-center;
+  grid-template-columns: repeat(var(--cols, 2), 1fr) auto;
+}
+.var-list-del { @apply text-zinc-400 hover:text-red-600; }
+
+/* ---------- editor tabs ---------- */
+.tab-btn { @apply px-2.5 py-1 text-xs rounded text-zinc-500 hover:text-zinc-800 transition-colors; }
+.tab-active { @apply bg-white text-zinc-900 shadow-sm; }
+
+/* ---------- buttons ---------- */
+.btn         { @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 active:bg-zinc-200 transition-colors disabled:opacity-50 disabled:pointer-events-none; }
+.btn-primary { @apply bg-blue-600 border-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 hover:border-blue-700; }
+.btn-danger  { @apply text-red-700 border-red-200 hover:bg-red-50 hover:border-red-300; }
+.btn-ghost   { @apply border-transparent bg-transparent hover:bg-zinc-200/60; }
+.btn-icon    { @apply px-2 py-1.5; }
+.kbd         { @apply ml-1 text-[10px] font-mono opacity-60; }
+
+/* ---------- status pill ---------- */
+.status-pill { @apply inline-flex items-center gap-1.5 px-2 py-0.5 text-xs rounded-full font-medium; }
+.status-saved { @apply bg-emerald-100 text-emerald-700; }
+.status-dirty { @apply bg-amber-100  text-amber-800; }
+.status-error { @apply bg-red-100    text-red-700; }
+.status-saved::before { content: ""; @apply size-1.5 rounded-full bg-emerald-500; }
+.status-dirty::before { content: ""; @apply size-1.5 rounded-full bg-amber-500; }
+.status-error::before { content: ""; @apply size-1.5 rounded-full bg-red-500; }
